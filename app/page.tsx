@@ -1,7 +1,9 @@
+
+
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center ">
-      Inventory App Home Page
-    </div>
+    <>
+      Home Page
+    </>
   );
 }
