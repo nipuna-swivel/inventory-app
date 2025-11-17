@@ -1,16 +1,19 @@
 import ThemeRegistry from "@/components/ThemeRegistry";
 import "./globals.css";
+import Providers from "./providers";
 
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
       <body>
         <ThemeRegistry>
-          {children}
+          <Providers>{children}</Providers>
         </ThemeRegistry>
       </body>
     </html>
   );
 }
-

@@ -8,7 +8,7 @@ export default function ClientOnly({ children }: { children: React.ReactNode }) 
     setMounted(true);
   }, []);
 
-  if (!mounted) return null; // or loader
+  if (!mounted) return null; 
 
   return <>{children}</>;
 }

@@ -1,6 +1,8 @@
-
+import ProductList from "@/components/template/ProductList";
 
 export default function ProductsPage() {
-  return <>Product List</>;
+  return(
+    <div><ProductList/></div>
+  ) ;
 }
 
