@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { fetchProducts } from "@/redux/productSlice";
 import { Box, TextField, MenuItem, Slider, Typography } from "@mui/material";
 import Image from "next/image";
+import { setSelectedProduct } from "@/redux/productSlice";
 
 export default function ProductList() {
   const dispatch = useAppDispatch();
@@ -130,7 +131,10 @@ export default function ProductList() {
         initialState={{
           pagination: { paginationModel: { pageSize: 10 } },
         }}
-        onRowClick={(row) => router.push(`/products/${row.id}`)}
+        onRowClick={(params) => {
+       //   dispatch(setSelectedProduct(params.row)); // <-- Dispatch selected product
+          router.push(`/dashboard/products/${params.row.id}`); 
+        }}
       />
     </Box>
   );

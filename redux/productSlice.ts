@@ -39,7 +39,6 @@ export const fetchProducts = createAsyncThunk(
   }
 );
 
-// Fetch single product by ID
 export const fetchProductById = createAsyncThunk(
   "products/fetchById",
   async (id: number, { rejectWithValue }) => {
@@ -53,10 +52,13 @@ export const fetchProductById = createAsyncThunk(
   }
 );
 
+
 export const productsSlice = createSlice({
   name: "products",
   initialState,
-  reducers: {},
+  reducers: {
+   
+  },
 
   extraReducers: (builder) => {
     // ---- Fetch all ----
@@ -94,5 +96,5 @@ export const productsSlice = createSlice({
     });
   },
 });
-
+export const { setSelectedProduct } = productsSlice.actions;
 export default productsSlice.reducer;
