@@ -6,10 +6,10 @@ import {
   MenuItem,
   Slider,
   Typography,
-  FormLabel,
   FormHelperText,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
+import debounce from "lodash.debounce";
 
 export default function ProductFilters({
   items,
@@ -38,10 +38,23 @@ export default function ProductFilters({
     }
   }, [items]);
 
-  // Notify parent
+  // Debounced filter change for search
+  const debouncedFilterChange = useMemo(
+    () =>
+      debounce((newSearch: string, newCategory: string, newPriceRange: number[]) => {
+        onFilterChange({ search: newSearch, category: newCategory, priceRange: newPriceRange });
+      }, 500),
+    [onFilterChange]
+  );
+
+  // Call debounced function when search, category, or priceRange changes
   useEffect(() => {
-    onFilterChange({ search, category, priceRange });
-  }, [search, category, priceRange, onFilterChange]);
+    debouncedFilterChange(search, category, priceRange);
+    // Cancel debounce on unmount
+    return () => {
+      debouncedFilterChange.cancel();
+    };
+  }, [search, category, priceRange, debouncedFilterChange]);
 
   return (
     <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
@@ -73,8 +86,6 @@ export default function ProductFilters({
 
       {/* Price Slider */}
       <Box sx={{ width: 300 }}>
-        <FormLabel sx={{ fontSize: 14, mb: 1 }}>Price Range (Rs)</FormLabel>
-
         <Slider
           value={priceRange}
           onChange={(_, val) => setPriceRange(val as number[])}
@@ -83,7 +94,6 @@ export default function ProductFilters({
           max={minMax[1]}
           step={500}
         />
-
         <FormHelperText sx={{ fontSize: 12, mt: 0.5 }}>
           Rs {priceRange[0]} - Rs {priceRange[1]}
         </FormHelperText>
@@ -91,3 +101,4 @@ export default function ProductFilters({
     </Box>
   );
 }
+

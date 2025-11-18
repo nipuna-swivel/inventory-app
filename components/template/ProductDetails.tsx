@@ -9,7 +9,7 @@ import debounce from "lodash.debounce";
 import { Product } from "@/types/Product";
 
 interface ProductDetailsProps {
-  product: Product; 
+  product: Product | null; 
   loading: boolean;
 }
 
