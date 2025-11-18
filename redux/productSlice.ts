@@ -1,15 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { Product } from "@/types/Product";
+import { getProducts, getProductById } from "@/services/productService";
 
-export interface Product {
-  id: number;
-  name: string;
-  price: number;
-  stock: number;
-  category: string;
-  rating: number;
-  image: string;
-  description: string;
-}
 
 interface ProductState {
   items: Product[];
@@ -27,33 +19,9 @@ const initialState: ProductState = {
   message: null,
 };
 
-// Fetch all products
-export const fetchProducts = createAsyncThunk(
-  "products/fetchAll",
-  async (_, { rejectWithValue }) => {
-    try {
-      const res = await fetch("/api/products");
-      if (!res.ok) throw new Error("Failed to fetch products");
-      return await res.json();
-    } catch (err: any) {
-      return rejectWithValue(err.message);
-    }
-  }
-);
 
-export const fetchProductById = createAsyncThunk(
-  "products/fetchById",
-  async (id: number, { rejectWithValue }) => {
-    try {
-      const res = await fetch(`/api/products/${id}`);
-      if (!res.ok) throw new Error("Product not found");
-      return await res.json();
-    } catch (err: any) {
-      return rejectWithValue(err.message);
-    }
-  }
-);
-
+export const fetchProducts = createAsyncThunk('products/fetchAll', getProducts);
+export const fetchProductById = createAsyncThunk('products/fetchById', getProductById);
 
 export const productsSlice = createSlice({
   name: "products",

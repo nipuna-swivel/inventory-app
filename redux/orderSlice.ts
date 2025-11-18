@@ -1,12 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-
-export interface Order {
-  id: number;
-  customer: string;
-  total: number;
-  status: "Pending" | "Shipped" | "Delivered" | "Cancelled";
-  createdAt: string;
-}
+import { Order } from "@/types/Order";
+import { getOrders } from "@/services/orderService";
 
 interface OrderState {
   items: Order[];
@@ -23,18 +17,8 @@ const initialState: OrderState = {
 };
 
 // Fetch orders
-export const fetchOrders = createAsyncThunk(
-  "orders/fetchAll",
-  async (_, { rejectWithValue }) => {
-    try {
-      const res = await fetch("/api/order"); // Replace with your endpoint
-      if (!res.ok) throw new Error("Failed to fetch orders");
-      return await res.json();
-    } catch (err: any) {
-      return rejectWithValue(err.message);
-    }
-  }
-);
+
+export const fetchOrders = createAsyncThunk("orders/fetchAll", getOrders);
 
 const orderSlice = createSlice({
   name: "orders",
