@@ -119,7 +119,9 @@ const products = [
   ];
 
 export const GET = async (req: Request, { params }: { params: { id: string } }) => {
-  const id = Number(params.id);
+  const resolvedParms = await Promise.resolve(params);
+
+  const id = Number(resolvedParms.id);
 
   const product = products.find((p) => p.id === id);
 

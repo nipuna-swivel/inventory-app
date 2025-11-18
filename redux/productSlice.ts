@@ -16,6 +16,7 @@ interface ProductState {
   selectedProduct: Product | null;
   loading: boolean;
   error: string | null;
+  message: string | null;
 }
 
 const initialState: ProductState = {
@@ -23,6 +24,7 @@ const initialState: ProductState = {
   selectedProduct: null,
   loading: false,
   error: null,
+  message: null,
 };
 
 // Fetch all products
@@ -70,6 +72,7 @@ export const productsSlice = createSlice({
     builder.addCase(fetchProducts.fulfilled, (state, action) => {
       state.loading = false;
       state.items = action.payload;
+      state.message = "Products loaded successfully!";
     });
 
     builder.addCase(fetchProducts.rejected, (state, action) => {
@@ -87,6 +90,7 @@ export const productsSlice = createSlice({
     builder.addCase(fetchProductById.fulfilled, (state, action) => {
       state.loading = false;
       state.selectedProduct = action.payload;
+      state.message = "Product loaded successfully!";
     });
 
     builder.addCase(fetchProductById.rejected, (state, action) => {
@@ -96,5 +100,5 @@ export const productsSlice = createSlice({
     });
   },
 });
-export const { setSelectedProduct } = productsSlice.actions;
+//export const { setSelectedProduct } = productsSlice.actions;
 export default productsSlice.reducer;
