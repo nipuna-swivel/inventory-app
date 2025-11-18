@@ -77,8 +77,9 @@ export default function OrderList() {
     <Paper sx={{ padding: 2 }}>
       <Select
         value={filterStatus}
+        size="small"
         onChange={(e) => setFilterStatus(e.target.value)}
-        sx={{ marginBottom: 2 }}
+        sx={{ marginBottom: 2 ,width: 200 }}
       >
         <MenuItem value="All">All</MenuItem>
         <MenuItem value="Pending">Pending</MenuItem>

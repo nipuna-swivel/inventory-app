@@ -9,7 +9,7 @@ import ProductDetails from "@/components/template/ProductDetails";
 export default function ProductDetailPage() {
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const pathname = usePathname(); // e.g., "/dashboard/products/3"
+  const pathname = usePathname(); 
   const productId = Number(pathname.split("/").pop());
 
   const { selectedProduct, loading } = useAppSelector((state) => state.products);
