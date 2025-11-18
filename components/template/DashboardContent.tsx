@@ -20,6 +20,7 @@ import Brightness4Icon from "@mui/icons-material/Brightness4";
 import Brightness7Icon from "@mui/icons-material/Brightness7";
 import Link from "next/link";
 import { useThemeContext } from "@/components/ThemeRegistry";
+import { usePathname } from "next/navigation"; 
 
 const drawerWidth = 240;
 
@@ -33,6 +34,7 @@ export default function DashboardContent({
   const theme = useTheme();
 
   const handleDrawerToggle = () => setMobileOpen(!mobileOpen);
+   const pathname = usePathname(); 
 
   const drawer = (
     <div>
@@ -40,13 +42,13 @@ export default function DashboardContent({
       <Divider />
       <List>
         <ListItem disablePadding>
-          <ListItemButton component={Link} href="/dashboard/products">
+          <ListItemButton component={Link} href="/dashboard/products" selected={pathname === "/dashboard/products"}>
             <ListItemText primary="Products" />
           </ListItemButton>
         </ListItem>
 
         <ListItem disablePadding>
-          <ListItemButton component={Link} href="/dashboard/orders">
+          <ListItemButton component={Link} href="/dashboard/orders"  selected={pathname === "/dashboard/orders"}  >
             <ListItemText primary="Orders" />
           </ListItemButton>
         </ListItem>
