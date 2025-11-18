@@ -70,7 +70,7 @@ export default function DashboardContent({
               <MenuIcon />
             </IconButton>
             <Typography variant="h6" noWrap>
-              Inventory Dashboard
+              Product Inventory & Order Management Dashboard 
             </Typography>
           </Box>
 

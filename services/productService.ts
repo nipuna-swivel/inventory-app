@@ -20,3 +20,21 @@ export const getProductById = async (id: number): Promise<Product> => {
 
   return res.json();
 };
+
+export const getupdateProduct = async ({
+  id,
+  stock,
+  active,
+}: {
+  id: number;
+  stock: number;
+  active: boolean;
+}): Promise<Product> => {
+  const res = await fetch(`/api/products/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ stock, active }),
+  });
+  if (!res.ok) throw new Error("Failed to update product");
+  return res.json();
+};

@@ -1,7 +1,10 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { Product } from "@/types/Product";
-import { getProducts, getProductById } from "@/services/productService";
-
+import {
+  getProducts,
+  getProductById,
+  getupdateProduct,
+} from "@/services/productService";
 
 interface ProductState {
   items: Product[];
@@ -19,16 +22,17 @@ const initialState: ProductState = {
   message: null,
 };
 
-
-export const fetchProducts = createAsyncThunk('products/fetchAll', getProducts);
-export const fetchProductById = createAsyncThunk('products/fetchById', getProductById);
+export const fetchProducts = createAsyncThunk("products/fetchAll", getProducts);
+export const fetchProductById = createAsyncThunk(
+  "products/fetchById",
+  getProductById
+);
+export const updateProductById = createAsyncThunk("products/updateById", getupdateProduct);
 
 export const productsSlice = createSlice({
   name: "products",
   initialState,
-  reducers: {
-   
-  },
+  reducers: {},
 
   extraReducers: (builder) => {
     // ---- Fetch all ----
@@ -66,7 +70,28 @@ export const productsSlice = createSlice({
       state.error = action.payload as string;
       state.selectedProduct = null;
     });
+
+    // ------Update--------
+
+    builder.addCase(updateProductById.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    });
+    builder.addCase(updateProductById.fulfilled, (state, action) => {
+      state.loading = false;
+      state.selectedProduct = action.payload;
+
+      // Update the product in the list
+      const index = state.items.findIndex((p) => p.id === action.payload.id);
+      if (index >= 0) state.items[index] = action.payload;
+
+      state.message = "Product updated successfully!";
+    });
+    builder.addCase(updateProductById.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.payload as string;
+    });
   },
 });
-//export const { setSelectedProduct } = productsSlice.actions;
+
 export default productsSlice.reducer;
