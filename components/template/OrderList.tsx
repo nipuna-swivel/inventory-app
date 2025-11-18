@@ -14,47 +14,25 @@ import {
   Select,
   MenuItem,
   Chip,
-  Typography,
   CircularProgress,
-  Snackbar,
-  Alert,
   TablePagination,
 } from "@mui/material";
+import { useToast } from "@/hooks/useToast";
 
 export default function OrderList() {
   const dispatch = useAppDispatch();
   const { items, loading, error, message } = useAppSelector(
     (state) => state.orders
   );
-
+  const { Toast } = useToast((state) => state.orders);
   const [filterStatus, setFilterStatus] = useState<string>("All");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [snackbarContent, setSnackbarContent] = useState({
-    text: "",
-    severity: "success" as "success" | "error",
-  });
 
   useEffect(() => {
     dispatch(fetchOrders());
   }, [dispatch]);
-
-  // Trigger Snackbar on error or success
-  useEffect(() => {
-    if (error) {
-      setSnackbarContent({ text: error, severity: "error" });
-      setOpenSnackbar(true);
-    } else if (message) {
-      setSnackbarContent({ text: message, severity: "success" });
-      setOpenSnackbar(true);
-    }
-  }, [error, message]);
-
-  const handleCloseSnackbar = () => {
-    setOpenSnackbar(false);
-  };
 
   const filteredOrders = items
     .filter((order) => filterStatus === "All" || order.status === filterStatus)
@@ -84,7 +62,9 @@ export default function OrderList() {
     setPage(newPage);
   };
 
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChangeRowsPerPage = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     setRowsPerPage(parseInt(event.target.value, 10));
     setPage(0); // reset to first page
   };
@@ -156,21 +136,7 @@ export default function OrderList() {
         rowsPerPageOptions={[5, 10, 25]}
       />
 
-      {/* Snackbar for success/error */}
-      <Snackbar
-        open={openSnackbar}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbarContent.severity}
-          sx={{ width: "100%" }}
-        >
-          {snackbarContent.text}
-        </Alert>
-      </Snackbar>
+      <Toast />
     </Paper>
   );
 }
