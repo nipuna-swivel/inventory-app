@@ -8,14 +8,14 @@ import {
   TextField,
   Switch,
   FormControlLabel,
-  Snackbar,
-  Alert,
+  
 } from "@mui/material";
 import Image from "next/image";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { updateProductById } from "@/redux/productSlice";
 import debounce from "lodash.debounce";
 import { Product } from "@/types/Product";
+import { useToast } from "@/hooks/useToast";
 
 interface ProductDetailsProps {
   product: Product | null;
@@ -27,18 +27,12 @@ export default function ProductDetails({
   loading,
 }: ProductDetailsProps) {
   const dispatch = useAppDispatch();
+  const { Toast } = useToast((state) => state.products);
   const { error, message } = useAppSelector((state) => state.products);
 
   const [stock, setStock] = useState(product?.stock || 0);
   const [isActive, setIsActive] = useState(product?.active || false);
   const [updating, setUpdating] = useState(false);
-
-  // Snackbar state
-  const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [snackbarContent, setSnackbarContent] = useState({
-    text: "",
-    severity: "success" as "success" | "error",
-  });
 
   useEffect(() => {
     if (product) {
@@ -68,21 +62,6 @@ export default function ProductDetails({
     dispatch(
       updateProductById({ id: product.id, stock, active: value })
     ).finally(() => setUpdating(false));
-  };
-
-  // Snackbar messages
-  useEffect(() => {
-    if (error) {
-      setSnackbarContent({ text: error, severity: "error" });
-      setOpenSnackbar(true);
-    } else if (message) {
-      setSnackbarContent({ text: message, severity: "success" });
-      setOpenSnackbar(true);
-    }
-  }, [error, message]);
-
-  const handleCloseSnackbar = () => {
-    setOpenSnackbar(false);
   };
 
   if (loading) return <CircularProgress />;
@@ -128,21 +107,7 @@ export default function ProductDetails({
       <Typography>Rating: {product.rating}</Typography>
       <Typography mt={2}>{product.description}</Typography>
 
-      {/* Snackbar */}
-      <Snackbar
-        open={openSnackbar}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbarContent.severity}
-          sx={{ width: "100%" }}
-        >
-          {snackbarContent.text}
-        </Alert>
-      </Snackbar>
+      <Toast />
     </Box>
   );
 }

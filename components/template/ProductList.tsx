@@ -6,15 +6,17 @@ import { useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { fetchProducts } from "@/redux/productSlice";
 import { Product } from "@/types/Product";
-import { Box, Snackbar, Alert } from "@mui/material";
+import { Box } from "@mui/material";
 import Image from "next/image";
 import ProductFilters from "../molecule/ProductFilters";
+import { useToast } from "@/hooks/useToast";
 
 export default function ProductList() {
   const dispatch = useAppDispatch();
   const router = useRouter();
+   const { Toast } = useToast((state) => state.products);
 
-  const { items, loading, error, message } = useAppSelector(
+  const { items, loading, } = useAppSelector(
     (state) => state.products
   );
 
@@ -25,31 +27,14 @@ export default function ProductList() {
     priceRange: [0, 0],
   });
 
-  // Snackbar state
-  const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [snackbarContent, setSnackbarContent] = useState({
-    text: "",
-    severity: "success" as "success" | "error",
-  });
+
 
   useEffect(() => {
     dispatch(fetchProducts());
   }, [dispatch]);
 
-  // Snackbar messages
-  useEffect(() => {
-    if (error) {
-      setSnackbarContent({ text: error, severity: "error" });
-      setOpenSnackbar(true);
-    } else if (message) {
-      setSnackbarContent({ text: message, severity: "success" });
-      setOpenSnackbar(true);
-    }
-  }, [error, message]);
 
-  const handleCloseSnackbar = () => {
-    setOpenSnackbar(false);
-  };
+
 
   // Filtering logic using reusable filter values
   const filteredRows = useMemo(() => {
@@ -110,21 +95,7 @@ export default function ProductList() {
         }
       />
 
-      {/* Snackbar */}
-      <Snackbar
-        open={openSnackbar}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbarContent.severity}
-          sx={{ width: "100%" }}
-        >
-          {snackbarContent.text}
-        </Alert>
-      </Snackbar>
+       <Toast />
     </Box>
   );
 }
