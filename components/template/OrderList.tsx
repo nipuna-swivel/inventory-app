@@ -18,6 +18,7 @@ import {
   CircularProgress,
   Snackbar,
   Alert,
+  TablePagination,
 } from "@mui/material";
 
 export default function OrderList() {
@@ -28,6 +29,8 @@ export default function OrderList() {
 
   const [filterStatus, setFilterStatus] = useState<string>("All");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackbarContent, setSnackbarContent] = useState({
     text: "",
@@ -61,6 +64,12 @@ export default function OrderList() {
         : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 
+  // Pagination slice
+  const paginatedOrders = filteredOrders.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage
+  );
+
   const statusColors: Record<
     Order["status"],
     "default" | "success" | "warning" | "error"
@@ -71,6 +80,15 @@ export default function OrderList() {
     Cancelled: "error",
   };
 
+  const handleChangePage = (event: unknown, newPage: number) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page
+  };
+
   if (loading) return <CircularProgress />;
 
   return (
@@ -79,7 +97,7 @@ export default function OrderList() {
         value={filterStatus}
         size="small"
         onChange={(e) => setFilterStatus(e.target.value)}
-        sx={{ marginBottom: 2 ,width: 200 }}
+        sx={{ marginBottom: 2, width: 200 }}
       >
         <MenuItem value="All">All</MenuItem>
         <MenuItem value="Pending">Pending</MenuItem>
@@ -107,7 +125,7 @@ export default function OrderList() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredOrders.map((order) => (
+            {paginatedOrders.map((order) => (
               <TableRow key={order.id}>
                 <TableCell>{order.id}</TableCell>
                 <TableCell>{order.customer}</TableCell>
@@ -126,6 +144,17 @@ export default function OrderList() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* Pagination */}
+      <TablePagination
+        component="div"
+        count={filteredOrders.length}
+        page={page}
+        onPageChange={handleChangePage}
+        rowsPerPage={rowsPerPage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+        rowsPerPageOptions={[5, 10, 25]}
+      />
 
       {/* Snackbar for success/error */}
       <Snackbar
