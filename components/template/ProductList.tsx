@@ -4,32 +4,26 @@ import { useEffect, useMemo, useState } from "react";
 import { DataGrid } from "@mui/x-data-grid";
 import { useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { fetchProducts, Product } from "@/redux/productSlice";
-import {
-  Box,
-  TextField,
-  MenuItem,
-  Slider,
-  Typography,
-  Snackbar,
-  Alert,
-} from "@mui/material";
+import { fetchProducts } from "@/redux/productSlice";
+import { Product } from "@/types/Product";
+import { Box, Snackbar, Alert } from "@mui/material";
 import Image from "next/image";
+import ProductFilters from "../molecule/ProductFilters";
 
 export default function ProductList() {
   const dispatch = useAppDispatch();
   const router = useRouter();
 
-  // Get items, loading, error, message from Redux
   const { items, loading, error, message } = useAppSelector(
     (state) => state.products
   );
 
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
-
-  const [priceRange, setPriceRange] = useState<number[]>([0, 0]);
-  const [minMaxPrice, setMinMaxPrice] = useState<number[]>([0, 0]);
+  // Filters from reusable component
+  const [filters, setFilters] = useState({
+    search: "",
+    category: "",
+    priceRange: [0, 0],
+  });
 
   // Snackbar state
   const [openSnackbar, setOpenSnackbar] = useState(false);
@@ -42,16 +36,7 @@ export default function ProductList() {
     dispatch(fetchProducts());
   }, [dispatch]);
 
-  // Update min/max price when items load
-  useEffect(() => {
-    if (items.length > 0) {
-      const prices = items.map((p: Product) => p.price);
-      setMinMaxPrice([Math.min(...prices), Math.max(...prices)]);
-      setPriceRange([Math.min(...prices), Math.max(...prices)]);
-    }
-  }, [items]);
-
-  // Listen for Redux messages/errors to show Snackbar
+  // Snackbar messages
   useEffect(() => {
     if (error) {
       setSnackbarContent({ text: error, severity: "error" });
@@ -66,18 +51,24 @@ export default function ProductList() {
     setOpenSnackbar(false);
   };
 
-  // Filtering logic
+  // Filtering logic using reusable filter values
   const filteredRows = useMemo(() => {
     return items.filter((item: Product) => {
-      const matchesSearch = item.name
+      const matchSearch = item.name
         .toLowerCase()
-        .includes(search.toLowerCase());
-      const matchesCategory = category ? item.category === category : true;
-      const matchesPrice =
-        item.price >= priceRange[0] && item.price <= priceRange[1];
-      return matchesSearch && matchesCategory && matchesPrice;
+        .includes(filters.search.toLowerCase());
+
+      const matchCategory = filters.category
+        ? item.category === filters.category
+        : true;
+
+      const matchPrice =
+        item.price >= filters.priceRange[0] &&
+        item.price <= filters.priceRange[1];
+
+      return matchSearch && matchCategory && matchPrice;
     });
-  }, [items, search, category, priceRange]);
+  }, [items, filters]);
 
   const columns = [
     { field: "id", headerName: "ID", width: 80 },
@@ -104,46 +95,10 @@ export default function ProductList() {
 
   return (
     <Box sx={{ height: 700, p: 3 }}>
-      {/* Filters Section */}
-      <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
-        <TextField
-          label="Search"
-          variant="outlined"
-          size="small"
-          fullWidth
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <TextField
-          label="Category"
-          select
-          variant="outlined"
-          size="small"
-          sx={{ width: 200 }}
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <MenuItem value="">All</MenuItem>
-          <MenuItem value="Electronics">Electronics</MenuItem>
-          <MenuItem value="Furniture">Furniture</MenuItem>
-          <MenuItem value="Accessories">Accessories</MenuItem>
-        </TextField>
-        <Box sx={{ width: 300 }}>
-          <Typography sx={{ mb: 1, fontSize: 14 }}>Price Range (Rs)</Typography>
-          <Slider
-            value={priceRange}
-            onChange={(_, value) => setPriceRange(value as number[])}
-            valueLabelDisplay="auto"
-            min={minMaxPrice[0]}
-            max={minMaxPrice[1]}
-            step={500}
-          />
-          <Typography fontSize={12}>
-            Rs {priceRange[0]} - Rs {priceRange[1]}
-          </Typography>
-        </Box>
-      </Box>
+   
+      <ProductFilters items={items} onFilterChange={setFilters} />
 
+      {/* Product Table */}
       <DataGrid
         rows={filteredRows}
         columns={columns}

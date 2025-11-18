@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { fetchOrders, Order } from "@/redux/orderSlice";
+import { fetchOrders } from "@/redux/orderSlice";
+import { Order } from "@/types/Order";
 import {
   Table,
   TableBody,
@@ -21,12 +22,17 @@ import {
 
 export default function OrderList() {
   const dispatch = useAppDispatch();
-  const { items, loading, error, message } = useAppSelector((state) => state.orders);
+  const { items, loading, error, message } = useAppSelector(
+    (state) => state.orders
+  );
 
   const [filterStatus, setFilterStatus] = useState<string>("All");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [snackbarContent, setSnackbarContent] = useState({ text: "", severity: "success" as "success" | "error" });
+  const [snackbarContent, setSnackbarContent] = useState({
+    text: "",
+    severity: "success" as "success" | "error",
+  });
 
   useEffect(() => {
     dispatch(fetchOrders());
@@ -55,7 +61,10 @@ export default function OrderList() {
         : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 
-  const statusColors: Record<Order["status"], "default" | "success" | "warning" | "error"> = {
+  const statusColors: Record<
+    Order["status"],
+    "default" | "success" | "warning" | "error"
+  > = {
     Pending: "warning",
     Shipped: "default",
     Delivered: "success",
@@ -108,7 +117,9 @@ export default function OrderList() {
                     color={statusColors[order.status]}
                   />
                 </TableCell>
-                <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
+                <TableCell>
+                  {new Date(order.createdAt).toLocaleDateString()}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
